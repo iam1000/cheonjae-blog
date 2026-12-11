@@ -7,13 +7,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Calendar, Clock, ArrowLeft } from 'lucide-react';
+import { Calendar, Clock, ArrowLeft, Tag as TagIcon } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { createClient } from '@/lib/supabase/server';
 import { PostInteractions } from '@/components/post-interactions';
 import { PostComments } from '@/components/post-comments';
-import type { Post } from '@/types/database';
+import { AdminPostActions } from '@/components/admin-post-actions';
+import type { Post, Tag } from '@/types/database';
 
 interface PostDetailPageProps {
   params: Promise<{
@@ -31,18 +32,31 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
   try {
     const supabase = await createClient();
 
-    // 1. 슬러그를 기반으로 게시글 및 카테고리 정보 조회
+    // 1. 슬러그를 기반으로 게시글, 카테고리, 연결된 태그 정보 조회
     const { data: postData } = await supabase
       .from('posts')
       .select(`
         *,
-        category:categories(*)
+        category:categories(*),
+        post_tags(
+          tag:tags(*)
+        )
       `)
       .eq('slug', decodedSlug)
       .maybeSingle();
 
     if (postData) {
-      post = postData;
+      // post_tags 조인 결과를 Post.tags 배열로 정규화
+      const extractedTags: Tag[] = Array.isArray(postData.post_tags)
+        ? postData.post_tags
+            .map((pt: { tag: Tag | null }) => pt.tag)
+            .filter((t: Tag | null): t is Tag => Boolean(t))
+        : [];
+
+      post = {
+        ...postData,
+        tags: extractedTags,
+      };
 
       // 2. 좋아요 개수 조회 (postData.id 사용으로 타입 안정성 확보)
       const { count } = await supabase
@@ -110,17 +124,24 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
           {post.title}
         </h1>
 
-        {/* 메타 정보 (날짜, 읽는 시간) */}
-        <div className="flex items-center gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400 pt-2">
-          <div className="flex items-center gap-1.5">
-            <Calendar className="w-4 h-4" />
-            <span>{new Date(post.created_at).toLocaleDateString('ko-KR')}</span>
+        {/* 메타 정보 (날짜, 읽는 시간) 및 관리자 전용 수정/삭제 액션 */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+          <div className="flex items-center gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-1.5">
+              <Calendar className="w-4 h-4" />
+              <span>{new Date(post.created_at).toLocaleDateString('ko-KR')}</span>
+            </div>
+            <span>•</span>
+            <div className="flex items-center gap-1.5">
+              <Clock className="w-4 h-4" />
+              <span>약 {readTimeMinutes}분 소요</span>
+            </div>
           </div>
-          <span>•</span>
-          <div className="flex items-center gap-1.5">
-            <Clock className="w-4 h-4" />
-            <span>약 {readTimeMinutes}분 소요</span>
-          </div>
+
+          {/* 샘플 글이 아닐 때만 관리자 수정/삭제 버튼 영역 렌더링 */}
+          {post.id !== 'sample-1' && (
+            <AdminPostActions postId={post.id} postSlug={post.slug} />
+          )}
         </div>
       </div>
 
@@ -141,6 +162,21 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
           {post.content}
         </ReactMarkdown>
       </div>
+
+      {/* 게시글에 연결된 태그 뱃지 목록 */}
+      {post.tags && post.tags.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80">
+          <TagIcon className="w-4 h-4 text-slate-400 mr-1" />
+          {post.tags.map((tag) => (
+            <span
+              key={tag.id}
+              className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+            >
+              # {tag.name}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* 상호작용 (좋아요, 북마크, 링크 공유) */}
       <PostInteractions postId={post.id} initialLikesCount={likesCount} />

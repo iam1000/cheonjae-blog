@@ -24,14 +24,26 @@ export function PostComments({ postId }: PostCommentsProps) {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // 1. 현재 사용자 및 댓글 목록 불러오기
+  // 1. 현재 사용자(및 관리자 여부)와 댓글 목록 불러오기
   useEffect(() => {
     const fetchComments = async () => {
       try {
         const { data: { user } } = await supabase.auth.getUser();
-        if (user) setCurrentUserId(user.id);
+        if (user) {
+          setCurrentUserId(user.id);
+
+          // 현재 로그인한 사용자의 관리자 권한 여부 조회
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('is_admin')
+            .eq('id', user.id)
+            .single();
+
+          setIsAdmin(Boolean(profile?.is_admin));
+        }
 
         const { data, error } = await supabase
           .from('comments')
@@ -176,12 +188,16 @@ export function PostComments({ postId }: PostCommentsProps) {
               </div>
             </div>
 
-            {/* 본인 댓글인 경우 삭제 버튼 표시 */}
-            {currentUserId === comment.user_id && (
+            {/* 본인 댓글이거나 관리자인 경우 삭제 버튼 표시 */}
+            {(currentUserId === comment.user_id || isAdmin) && (
               <button
                 onClick={() => handleDeleteComment(comment.id)}
                 className="p-1 text-slate-400 hover:text-rose-500 transition-colors"
-                title="댓글 삭제"
+                title={
+                  isAdmin && currentUserId !== comment.user_id
+                    ? '관리자 권한으로 댓글 삭제'
+                    : '댓글 삭제'
+                }
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

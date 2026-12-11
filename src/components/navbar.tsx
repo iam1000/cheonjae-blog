@@ -1,14 +1,14 @@
 // ==============================================================================
 // 파일명: src/components/navbar.tsx
 // 목적: 블로그 상단 공통 네비게이션 헤더 컴포넌트
-// 설명: 로고, 글쓰기 버튼(관리자용), 로그인/로그아웃 버튼, 테마 토글 버튼을 제공합니다.
+// 설명: 로고, 글쓰기/관리 버튼(관리자용), 로그인/로그아웃 버튼, 테마 토글 버튼을 제공합니다.
 // ==============================================================================
 
 'use client';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { PenSquare, LogIn, LogOut, User, Sparkles } from 'lucide-react';
+import { PenSquare, LayoutDashboard, LogIn, LogOut, User, Sparkles } from 'lucide-react';
 import { ThemeToggle } from './theme-toggle';
 import { createClient } from '@/lib/supabase/client';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
@@ -90,15 +90,25 @@ export function Navbar() {
 
         {/* 오른쪽: 액션 버튼들 */}
         <div className="flex items-center gap-3">
-          {/* 관리자에게만 노출되는 '글쓰기' 버튼 */}
+          {/* 관리자에게만 노출되는 '새 글 쓰기' 및 '관리' 버튼 */}
           {isAdmin && (
-            <Link
-              href="/admin/write"
-              className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors shadow-sm"
-            >
-              <PenSquare className="w-4 h-4" />
-              <span>새 글 쓰기</span>
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/admin/write"
+                className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors shadow-sm"
+              >
+                <PenSquare className="w-4 h-4" />
+                <span>새 글 쓰기</span>
+              </Link>
+              <Link
+                href="/admin"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors shadow-xs"
+                title="관리자 대시보드"
+              >
+                <LayoutDashboard className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <span className="hidden sm:inline">관리</span>
+              </Link>
+            </div>
           )}
 
           {/* 테마 전환 토글 버튼 */}
