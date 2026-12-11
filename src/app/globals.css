@@ -1,26 +1,52 @@
+/* ==============================================================================
+ * 파일명: src/app/globals.css
+ * 목적: 전역 스타일, 다크모드 클래스 변형자, 폰트 및 코드 블록 스타일링 정의
+ * 설명: 모던 & 미니멀 테마에 어울리는 색상 팔레트와 부드러운 전환 효과를 적용합니다.
+ * ============================================================================== */
+
 @import "tailwindcss";
+
+/* 1. 수동 토글이 가능한 .dark 클래스 지원 */
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a; /* Slate 900 */
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0; /* Slate 200 */
+  --primary: #2563eb; /* Blue 600 */
+  --primary-hover: #1d4ed8;
+  --muted: #64748b; /* Slate 500 */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* 2. 다크 모드 활성화 시 CSS 변수 재정의 */
+.dark {
+  --background: #090d16; /* 딥 네이비 블랙 */
+  --foreground: #f8fafc; /* Slate 50 */
+  --card-bg: #0f172a; /* Slate 900 */
+  --card-border: #1e293b; /* Slate 800 */
+  --primary: #3b82f6; /* Blue 500 */
+  --primary-hover: #60a5fa;
+  --muted: #94a3b8; /* Slate 400 */
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", "Pretendard", "Segoe UI", Roboto, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  min-height: 100vh;
+}
+
+/* 코드 블록(신택스 하이라이팅) 기본 스타일 */
+pre {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
