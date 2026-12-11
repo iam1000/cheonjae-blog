@@ -3,6 +3,7 @@
 -- 목적: 천재소년 개인 블로그에서 사용하는 테이블 목록 및 용도별 간단 조회 SQL
 -- ==============================================================================
 
+SELECT * FROM auth.users;         /* Supabase 인증(Auth) 기본 회원 및 로그인 계정 테이블 */
 SELECT * FROM public.profiles;    /* 사용자 프로필 및 관리자(is_admin) 권한 정보 */
 SELECT * FROM public.categories;  /* 블로그 게시글 카테고리 분류 목록 */
 SELECT * FROM public.posts;       /* 블로그 게시글 제목, 마크다운 본문, 썸네일, 발행여부, 조회수 */
