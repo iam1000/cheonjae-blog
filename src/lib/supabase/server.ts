@@ -27,6 +27,9 @@ export async function createClient() {
     supabaseUrl || '',
     supabaseAnonKey || '',
     {
+      db: {
+        schema: 'anti_blog',
+      },
       cookies: {
         getAll() {
           return cookieStore.getAll();

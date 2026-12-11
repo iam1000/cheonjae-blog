@@ -22,6 +22,11 @@ export function createClient() {
 
   return createBrowserClient(
     supabaseUrl || '',
-    supabaseAnonKey || ''
+    supabaseAnonKey || '',
+    {
+      db: {
+        schema: 'anti_blog',
+      },
+    }
   );
 }
